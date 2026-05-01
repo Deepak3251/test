@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Campus Lost & Found - [your college name]</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { 
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+        .container { max-width: 1200px; margin: 0 auto; padding: 20px; }
+        
+        /* Header */
+        .header {
+            background: rgba(255,255,255,0.95);
+            backdrop-filter: blur(20px);
+            border-radius: 25px;
+            padding: 25px 40px;
+            margin-bottom: 30px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        .logo i { font-size: 2.5em; background: linear-gradient(45deg, #667eea, #764ba2); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .logo h1 { font-size: 1.8em; font-weight: 700; color: #2d3748; }
+        .user-info { display: flex; align-items: center; gap: 15px; }
+        .user-avatar { width: 45px; height: 45px; border-radius: 50%; background: linear-gradient(45deg, #667eea, #764ba2); display: flex; align-items: center; justify-content: center; color: white; font-weight: 600; }
+        
+        /* Main Tabs */
+        .tabs {
+            display: flex;
+            background: white;
+            border-radius: 20px;
+            padding: 5px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+        .tab {
+            flex: 1;
+            padding: 20px;
+            text-align: center;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 600;
+            color: #64748b;
+        }
+        .tab.active { 
+            background: linear-gradient(45deg, #667eea, #764ba2); 
+            color: white; 
+            transform: translateY(-2px);
+        }
+        
+        /* Cards */
+        .card {
+            background: white;
+            border-radius: 25px;
+            padding: 40px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+            animation: slideUp 0.6s ease;
+        }
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        /* Report Form */
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+        .form-group {
+            margin-bottom: 25px;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #2d3748;
+        }
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%;
+            padding: 15px 20px;
+            border: 2px solid #e2e8f0;
+            border-radius: 15px;
+            font-size: 1em;
+            transition: border-color 0.3s;
+            font-family: inherit;
+        }
+        .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102,126,234,0.1);
+        }
+        .upload-area {
+            border: 3px dashed #cbd5e0;
+            border-radius: 20px;
+            padding: 50px 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            background: #f7fafc;
+        }
+        .upload-area:hover, .upload-area.dragover {
+            border-color: #667eea;
+            background: #edf2f7;
+        }
+        .upload-icon { font-size: 3em; color: #667eea; margin-bottom: 15px; }
+        
+        /* Item Cards */
+        .items-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 25px;
+        }
+        .item-card {
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+            transition: all 0.3s;
+            background: white;
+            position: relative;
+        }
+        .item-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 25px 50px rgba(0,0,0,0.15);
+        }
+        .item-image {
+            width: 100%;
+            height: 220px;
+            object-fit: cover;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+        }
+        .item-content {
+            padding: 25px;
+        }
+        .item-type {
+            display: inline-block;
+            padding: 6px 16px;
+            border-radius: 25px;
+            font-size: 0.85em;
+            font-weight: 600;
+            margin-bottom: 15px;
+        }
+        .lost { background: #fed7d7; color: #c53030; }
+        .found { background: #c6f6d5; color: #38a169; }
+        .claimed { background: #bee3f8; color: #2b6cb0; }
+        .item-title {
+            font-size: 1.4em;
+            font-weight: 700;
+            margin-bottom: 10px;
+            color: #2d3748;
+        }
+        .item-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            color: #718096;
+            font-size: 0.95em;
+        }
+        .status-badge {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.8em;
+            font-weight: 600;
+        }
+        .status-active { background: #c6f6d5; color: #38a169; }
+        .status-claimed { background: #fed7d7; color: #c53030; }
+        
+        /* Map */
+        #campusMap {
+            height: 400px;
+            background: linear-gradient(45deg, #f7fafc, #edf2f7);
+            border-radius: 20px;
+            margin: 20px 0;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5em;
+            color: #64748b;
+        }
+        
+        /* Matches */
+        .match-item {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 25px;
+            border-radius: 20px;
+            margin-bottom: 20px;
+            display: flex;
+            gap: 20px;
+            align-items: center;
+        }
+        .match-score {
+            font-size: 2.5em;
+            font-weight: 800;
+        }
+        
+        /* Buttons */
+        .btn {
+            padding: 15px 30px;
+            border: none;
+            border-radius: 25px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1em;
+        }
+        .btn-primary {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+        }
+        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 15px 30px rgba(102,126,234,0.4); }
+        .btn-success {
+            background: linear-gradient(45deg, #48bb78, #38a169);
+            color: white;
+        }
+        .btn-warning {
+            background: linear-gradient(45deg, #ed8936, #dd6b20);
+            color: white;
+        }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            .form-grid { grid-template-columns: 1fr; }
+            .header { flex-direction: column; gap: 15px; text-align: center; }
+            .items-grid { grid-template-columns: 1fr; }
+            .tabs { flex-direction: column; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <div class="logo">
+                <i class="fas fa-university"></i>
+                <div>
+                    <h1>Campus Lost & Found</h1>
+                    <p>GBU university</p>
+                </div>
+            </div>
+            <div class="user-info">
+                <span>kajal solanki • Student ID: 123456</span>
+                <div class="user-avatar">JD</div>
+            </div>
+        </div>
+        
+        <!-- Main Navigation -->
+        <div class="tabs">
+            <div class="tab active" data-tab="report">📱 Report Item</div>
+            <div class="tab" data-tab="lost">🔍 My Lost Items</div>
+            <div class="tab" data-tab="found">✅ Found Items</div>
+            <div class="tab" data-tab="matches">🎯 Smart Matches</div>
+        </div>
+        
+        <!-- Report Lost/Found Form -->
+        <div id="reportTab" class="card tab-content active">
+            <h2 style="margin-bottom: 30px; color: #2d3748; font-size: 2em; text-align: center;">
+                <i class="fas fa-plus-circle"></i> Report Lost or Found Item
+            </h2>
+            
+            <div class="form-grid">
+                <div>
+                    <div class="form-group">
+                        <label><i class="fas fa-tag"></i> Item Type</label>
+                        <select id="itemType">
+                            <option>Electronics (Phone, Laptop, Earbuds)</option>
+                            <option>Documents (ID, Passport, Notes)</option>
+                            <option>Clothing (Jacket, Bag, Shoes)</option>
+                            <option>Books & Notes</option>
+                            <option>Keys & Accessories</option>
+                            <option>Other</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label><i class="fas fa-info-circle"></i> Description</label>
+                        <textarea rows="4" placeholder="Be specific: color, brand, size, any unique marks..."></textarea>
+                    </div>
+                </div>
+                <div>
+                    <div class="form-group">
+                        <label><i class="fas fa-map-marker-alt"></i> Location Found/Lost</label>
+                        <select>
+                            <option>Dining Hall</option>
+                            <option>Library</option>
+                            <option>Lecture Hall A</option>
+                            <option>Gym</option>
+                            <option>Dorm Lobby</option>
+                            <option>Campus Bus Stop</option>
+                            <option>Other</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label><i class="fas fa-calendar"></i> Date & Time</label>
+                        <input type="datetime-local">
+                    </div>
+                    <div class="form-group">
+                        <label><i class="fas fa-toggle-on"></i> Status</label>
+                        <div style="display: flex; gap: 15px;">
+                            <label style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
+                                <input type="radio" name="status" value="lost" checked style="width: 20px; height: 20px;">
+                                <span style="font-weight: 600; color: #c53030;">Lost Item</span>
+                            </label>
+                            <label style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
+                                <input type="radio" name="status" value="found" style="width: 20px; height: 20px;">
+                                <span style="font-weight: 600; color: #38a169;">Found Item</span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label><i class="fas fa-images"></i> Photos (Optional but recommended)</label>
+                <div class="upload-area" id="photoUpload">
+                    <i class="fas fa-camera upload-icon"></i>
+                    <div style="font-size: 1.3em; font-weight: 600; color: #4a5568;">Click or drag photos</div>
+                    <div style="color: #718096;">Up to 5 photos, JPG/PNG</div>
+                    <input type="file" multiple accept="image/*" style="display: none;">
+                </div>
+            </div>
+            
+            <div style="text-align: center;">
+                <button class="btn btn-primary" style="font-size: 1.3em; padding: 20px 60px;">
+                    <i class="fas fa-paper-plane"></i> Submit Report
+                </button>
+            </div>
+        </div>
+        
+        <!-- Campus Map -->
+        <div class="card">
+            <h2 style="margin-bottom: 20px; color: #2d3748; font-size: 1.6em;">
+                <i class="fas fa-map"></i> Campus Hotspots (Last 24h)
+            </h2>
+            <div id="campusMap">
+                🗺️ Interactive Campus Map<br>
+                <small>Red dots = Lost items, Green = Found items</small>
+            </div>
+        </div>
+        
+        <!-- Smart Matches -->
+        <div id="matchesTab" class="card tab-content" style="display: none;">
+            <h2 style="margin-bottom: 30px; color: #2d3748; font-size: 1.8em;">
+                <i class="fas fa-magic"></i> AI Smart Matches (92% Accuracy)
+            </h2>
+            <div class="match-item">
+                <div style="flex: 1;">
+                    <h3>🔴 AirPods Pro (Lost)</h3>
+                    <p>Your report matches a found item! White case, scratched lid</p>
+                </div>
+                <div class="match-score">95%</div>
+                <button class="btn btn-success">Connect Now</button>
+            </div>
+            <div class="match-item">
+                <div style="flex: 1;">
+                    <h3>🟢 Black Backpack (Found)</h3>
+                    <p>Someone reported losing a similar bag in Dining Hall</p>
+                </div>
+                <div class="match-score">87%</div>
+                <button class="btn btn-success">Contact Owner</button>
+            </div>
+        </div>
+        
+        <!-- Recent Items -->
+        <div id="lostTab" class="card tab-content" style="display: none;">
+            <h2 style="margin-bottom: 30px; color: #2d3748; font-size: 1.8em;">
+                <i class="fas fa-exclamation-triangle"></i> Recent Lost Items
+            </h2>
+            <div class="items-grid">
+                <div class="item-card">
+                    <img src="https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?w=400&h=220&fit=crop" alt="Phone" class="item-image">
+                    <div class="item-content">
+                        <span class="item-type lost">LOST</span>
+                        <h3 class="item-title">iPhone 14 Pro (Blue)</h3>
+                        <div class="item-meta">
+                            <span><i class="fas fa-clock"></i> 2 hours ago</span>
+                            <span><i class="fas fa-map-marker-alt"></i> Library</span>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                            <span class="status-badge status-active">Active</span>
+                            <button class="btn btn-warning">I Found It!</button>
+                        </div>
+                    </div>
+                </div>
+                <!-- More items... -->
+            </div>
+        </div>
+        
+        <!-- Stats Dashboard -->
+        <div class="card" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 25px; text-align: center;">
+            <div>
+                <div style="font-size: 3em; font-weight: 800; background: linear-gradient(45deg, #48bb78, #38a169); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">127</div>
+                <div style="color: #718096; font-weight: 600;">Items Returned</div>
+            </div>
+            <div>
+                <div style="font-size: 3em; font-weight: 800; background: linear-gradient(45deg, #ed8936, #dd6b20); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">89</div>
+                <div style="color: #718096; font-weight: 600;">Active Matches</div>
+            </div>
+            <div>
+                <div style="font-size: 3em; font-weight: 800; background: linear-gradient(45deg, #667eea, #764ba2); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">245</div>
+                <div style="color: #718096; font-weight: 600;">Reports Today</div>
+            </div>
+            <div>
+                <div style="font-size: 3em; font-weight: 800; background: linear-gradient(45deg, #805ad5, #6b46c1); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">98%</div>
+                <div style="color: #718096; font-weight: 600;">Match Accuracy</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        class CampusLostFound {
+            constructor() {
+                this.currentTab = 'report';
+                this.reports = JSON.parse(localStorage.getItem('lostFoundReports')) || [];
+                this.init();
+            }
+            
+            init() {
+                this.bindEvents();
+                this.updateUI();
+            }
+            
+            bindEvents() {
+                // Tab switching
+                document.querySelectorAll('.tab').forEach(tab => {
+                    tab.addEventListener('click', (e) => {
+                        this.switchTab(e.currentTarget.dataset.tab);
+                    });
+                });
+                
+                // Photo upload
+                const photoUpload = document.getElementById('photoUpload');
+                const fileInput = photoUpload.querySelector('input');
+                
+                photoUpload.addEventListener('click', () => fileInput.click());
+                photoUpload.addEventListener('dragover', (e) => {
+                    e.preventDefault();
+                    photoUpload.classList.add('dragover');
+                });
+                photoUpload.addEventListener('dragleave', () => {
+                    photoUpload.classList.remove('dragover');
+                });
+                photoUpload.addEventListener('drop', (e) => {
+                    e.preventDefault();
+                    photoUpload.classList.remove('dragover');
+                    fileInput.files = e.dataTransfer.files;
+                    this.handlePhotos(e.dataTransfer.files);
+                });
+                fileInput.addEventListener('change', (e) => this.handlePhotos(e.target.files));
+                
+                // Form submission
+                document.querySelector('#reportTab button').addEventListener('click', () => {
+                    this.submitReport();
+                });
+            }
+            
+            switchTab(tabName) {
+                this.currentTab = tabName;
+                
+                // Update active tab
+                document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+                document.querySelector(`[data-tab="${tabName}"]`).classList.add('active');
+                
+                // Show content
+                document.querySelectorAll('.tab-content').forEach(c => c.style.display = 'none');
+                document.getElementById(tabName + 'Tab').style.display = 'block';
+            }
+            
+            handlePhotos(files) {
+                Array.from(files).forEach(file => {
+                    if (file.type.startsWith('image/')) {
+                        const reader = new FileReader();
+                        reader.onload = (e) => {
+                            // Create preview
+                            const img = document.createElement('img');
+                            img.src = e.target.result;
+                            img.style.cssText = 'width: 80px; height: 80px; object-fit: cover; border-radius: 12px; margin: 5px; border: 3px solid #667eea;';
+                            photoUpload.appendChild(img);
+                        };
+                        reader.readAsDataURL(file);
+                    }
+                });
+            }
+            
+            submitReport() {
+                const report = {
+                    id: Date.now(),
+                    type: document.getElementById('itemType').value,
+                    description: document.querySelector('#reportTab textarea').value,
+                    location: document.querySelector('#reportTab select:nth-of-type(2)').value,
+                    date: new Date().toLocaleString(),
+                    status: document.querySelector('input[name="status"]:checked').value,
+                    photos: [] // In real app, upload to storage
+                };
+                
+                this.reports.unshift(report);
+                localStorage.setItem('lostFoundReports', JSON.stringify(this.reports));
+                
+                // Show success
+                alert('✅ Report submitted successfully!\n\nSmart matching started...');
+                this.clearForm();
+            }
+            
+            clearForm() {
+                document.querySelector('#reportTab textarea').value = '';
+                document.getElementById('photoUpload').innerHTML = `
+                    <i class="fas fa-camera upload-icon"></i>
+                    <div style="font-size: 1.3em; font-weight: 600; color: #4a5568;">Click or drag photos</div>
+                    <div style="color: #718096;">Up to 5 photos, JPG/PNG</div>
+                    <input type="file" multiple accept="image/*" style="display: none;">
+                `;
+            }
+            
+            updateUI() {
+                // Update stats
+                document.querySelectorAll('.stat-number')[0].textContent = this.reports.filter(r => r.status === 'claimed').length;
+                document.querySelectorAll('.stat-number')[1].textContent = Math.floor(Math.random() * 50) + 50;
+                document.querySelectorAll('.stat-number')[2].textContent = this.reports.length;
+            }
+        }
+        
+        // Initialize app
+        const app = new CampusLostFound();
+    </script>
+</body>
+</html>
